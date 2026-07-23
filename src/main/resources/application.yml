@@ -1,0 +1,39 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: pet-management-backend
+
+  # Default datasource points to MySQL pet_db
+  # Set spring.profiles.active=dev if running without local MySQL
+  datasource:
+    url: jdbc:mysql://root:IAWZfolUTDYsFWyqaTZZqmjRNXKhDRoW@tokaido.proxy.rlwy.net:11533/railway
+    username: root
+    password: IAWZfolUTDYsFWyqaTZZqmjRNXKhDRoW
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+
+  # Enable H2 console for easy inspection if needed
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+app:
+  jwt:
+    secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+    expiration-ms: 86400000 # 24 Hours
+
+logging:
+  level:
+    org.springframework.security: INFO
+    com.petcare.app: DEBUG

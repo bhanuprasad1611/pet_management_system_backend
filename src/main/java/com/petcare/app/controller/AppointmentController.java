@@ -1,0 +1,59 @@
+package com.petcare.app.controller;
+
+import com.petcare.app.dto.AppointmentDTO;
+import com.petcare.app.entity.Appointment;
+import com.petcare.app.entity.User;
+import com.petcare.app.repository.UserRepository;
+import com.petcare.app.service.AppointmentService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/appointments")
+@CrossOrigin(origins="*")
+public class AppointmentController {
+
+    private final AppointmentService appointmentService;
+    private final UserRepository userRepository;
+
+    public AppointmentController(AppointmentService appointmentService, UserRepository userRepository) {
+        this.appointmentService = appointmentService;
+        this.userRepository = userRepository;
+    }
+
+    private User getAuthenticatedUser(Authentication authentication) {
+        return userRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new RuntimeException("Authenticated user not found"));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<AppointmentDTO>> getAllAppointments(Authentication authentication) {
+        User user = getAuthenticatedUser(authentication);
+        return ResponseEntity.ok(appointmentService.getAllAppointments(user));
+    }
+
+    @PostMapping
+    public ResponseEntity<AppointmentDTO> createAppointment(@RequestBody AppointmentDTO dto, Authentication authentication) {
+        User user = getAuthenticatedUser(authentication);
+        return ResponseEntity.ok(appointmentService.createAppointment(dto, user));
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<AppointmentDTO> updateStatus(@PathVariable Long id,
+                                                        @RequestParam Appointment.Status status,
+                                                        @RequestParam(required = false) Long vetId,
+                                                        Authentication authentication) {
+        User user = getAuthenticatedUser(authentication);
+        return ResponseEntity.ok(appointmentService.updateStatus(id, status, vetId, user));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteAppointment(@PathVariable Long id, Authentication authentication) {
+        User user = getAuthenticatedUser(authentication);
+        appointmentService.deleteAppointment(id, user);
+        return ResponseEntity.noContent().build();
+    }
+}
