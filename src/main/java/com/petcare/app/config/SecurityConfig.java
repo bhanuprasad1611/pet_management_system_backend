@@ -52,7 +52,7 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> 
-                auth.requestMatchers("/api/auth/**").permitAll()
+                auth.requestMatchers("/").permitAll()
                     .requestMatchers("/h2-console/**").permitAll()
                     .requestMatchers("/api/services/public/**").permitAll()
                     .anyRequest().authenticated()
